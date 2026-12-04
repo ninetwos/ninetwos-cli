@@ -5,6 +5,7 @@
  * No machine-specific path is stored in package.json or this script. Provide
  * NINETWOS_SDK_DIR, NINETWOS_SDK_TARBALL, or --sdk-dir/--sdk-tarball.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -12,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { runNpm } from './lib/npm.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const SDK_SOURCE_COMMIT = '860541c5474752599c2d737aba5dba963ee747e3';
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const args = process.argv.slice(2);
 const option = (name) => {
@@ -21,6 +23,23 @@ const option = (name) => {
 const sdkDir = option('--sdk-dir') ?? process.env.NINETWOS_SDK_DIR;
 let sdkTarball = option('--sdk-tarball') ?? process.env.NINETWOS_SDK_TARBALL;
 if (!sdkTarball && sdkDir) {
+  const checkout = resolve(sdkDir);
+  let actualCommit;
+  try {
+    actualCommit = execFileSync('git', ['-C', checkout, 'rev-parse', 'HEAD'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    throw new Error(
+      `Unable to verify the SDK checkout at ${checkout}. Use a git checkout of ${SDK_SOURCE_COMMIT} or provide NINETWOS_SDK_TARBALL.`,
+    );
+  }
+  if (actualCommit !== SDK_SOURCE_COMMIT) {
+    throw new Error(
+      `SDK checkout is ${actualCommit}, expected ${SDK_SOURCE_COMMIT}. Refusing to build the CLI against an unqualified SDK.`,
+    );
+  }
   const temp = mkdtempSync(join(tmpdir(), 'ninetwos-cli-sdk-pack-'));
   try {
     const packed = runNpm(['pack', '--json', '--pack-destination', temp], {
@@ -59,4 +78,6 @@ if (!sdkTarball && sdkDir) {
   );
   process.exit(2);
 }
-console.log(`Installed @ninetwos/sdk@${pkg.dependencies['@ninetwos/sdk']} for local development.`);
+console.log(
+  `Installed @ninetwos/sdk@${pkg.dependencies['@ninetwos/sdk']} for local development (source ${SDK_SOURCE_COMMIT}).`,
+);

@@ -172,8 +172,16 @@ is never silently truncated. Binary NUL content and directories are rejected.
 
 `--stream` writes only assistant text to stdout. With `--json`, the stream is
 consumed through the SDK and one complete JSON completion is emitted, keeping
-stdout valid JSON. `--show-usage` prints server-authoritative token usage to
+stdout valid JSON. If the server resolves a previously completed streaming
+operation as a durable JSON replay, the CLI prints the stored completion and
+includes the SDK's `replay` metadata in `--json` output instead of treating
+the response as SSE. `--show-usage` prints server-authoritative token usage to
 stderr. The CLI never estimates tokens or charges.
+
+The SDK performs structural validation before any network call. The CLI
+surfaces violations as exit 12, including non-boolean stream values,
+malformed messages, invalid output token counts, and more than four `stop`
+entries.
 
 ### Security code review (explicit input only)
 

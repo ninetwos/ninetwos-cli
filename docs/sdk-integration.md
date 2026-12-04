@@ -4,7 +4,7 @@
 
 - Repository: `ninetwos/ninetwos-node`
 - Branch: `de-01b/initial-sdk`
-- Commit: `c7258fb1a8eed33ac1a64ae7fb5ea7a532c5db98`
+- Commit: `860541c5474752599c2d737aba5dba963ee747e3`
 - Package/version: `@ninetwos/sdk@0.1.0-pre.0`
 - Runtime target: Node.js 22+, ESM
 
@@ -18,7 +18,7 @@ Reproduce the development install from a separate SDK checkout:
 ```sh
 git clone https://github.com/ninetwos/ninetwos-node.git
 cd ninetwos-node
-git checkout c7258fb1a8eed33ac1a64ae7fb5ea7a532c5db98
+git checkout 860541c5474752599c2d737aba5dba963ee747e3
 npm ci
 npm run build
 npm pack --pack-destination /tmp/ninetwos-sdk-pack
@@ -28,6 +28,9 @@ NINETWOS_SDK_TARBALL=/tmp/ninetwos-sdk-pack/ninetwos-sdk-0.1.0-pre.0.tgz npm run
 ```
 
 `npm run setup:sdk` installs the SDK with `--no-save` and does not publish.
+When `NINETWOS_SDK_DIR` is used, setup verifies that the checkout's `HEAD` is
+the qualified commit above and refuses a different source. Tarball-based setup
+relies on the caller supplying a tarball packed from that commit.
 `npm run pack:test` installs the packed CLI and packed SDK into a fresh
 temporary consumer and exercises the installed binary against a local mock
 API origin.
@@ -41,6 +44,9 @@ The CLI deliberately does not implement an HTTP client. It uses:
 - `models.list()` / `models.retrieve()` for versioned dynamic capabilities;
 - `chat.completions.operation()` plus `Operation.execute()`, `stream()`,
   `replay()`, and `recover()` for immutable logical identity;
+- `ChatCompletionStream.replayed` / `replay` for a completed streaming
+  request that the server resolves from durable state as a normal JSON
+  `chat.completion` rather than a live SSE stream;
 - `operations.restore()` for portable `PendingOperation` recovery artifacts;
 - `requests.retrieve()` for authoritative lifecycle state;
 - `usage.list()` for authoritative usage and summaries;
@@ -64,7 +70,13 @@ canonical body and key.
 - `--operation-file` stores `PendingOperation` before dispatch; `operations
   recover` and `--resume` restore it and call `Operation.recover()`.
 - `--json` writes successful SDK representations to stdout and coded errors
-  to stderr with the CLI's stable exit-code mapping.
+  to stderr with the CLI's stable exit-code mapping. A JSON completed replay
+  includes the SDK's `replay` metadata; human streaming output prints the
+  stored completion text instead of treating JSON as SSE.
+- The SDK's strict structural validation is surfaced as a local input error
+  (exit 12): malformed messages, non-boolean stream values, invalid output
+  token counts, too many `stop` entries, and invalid parameter types are
+  rejected before any HTTP request.
 - Security review constructs a message array solely from caller-provided
   sources. It adds no tool definitions, filesystem access, shell calls, or
   autonomous follow-up requests.

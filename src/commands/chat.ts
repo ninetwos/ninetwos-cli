@@ -226,10 +226,22 @@ async function interactiveChat(
             }
           }
           const completion = await streamResult.finalCompletion();
-          history.push({ role: 'assistant', content: completion.choices[0]?.message.content ?? content });
-          if (json) printJsonLine(io, completion, runtime.secrets);
-          else {
-            if (content.length > 0 && !content.endsWith('\n')) writeLine(io.stdout);
+          const finalContent = completion.choices[0]?.message.content ?? content;
+          history.push({ role: 'assistant', content: finalContent });
+          if (json) {
+            printJsonLine(
+              io,
+              streamResult.replayed
+                ? { ...completion, replay: streamResult.replay }
+                : completion,
+              runtime.secrets,
+            );
+          } else {
+            const visible = streamResult.replayed ? finalContent : content;
+            if (visible.length > 0) {
+              io.stdout.write(visible);
+              if (!visible.endsWith('\n')) writeLine(io.stdout);
+            }
             if (booleanOption(values, 'show-usage') === true) writeUsage(io, completion);
           }
         } else {
@@ -373,7 +385,22 @@ export async function chatCommand(
       const completion = await streamResult.finalCompletion();
       if (operationPath) await savePendingOperation(io, operationPath, operation.toJSON(), true);
       if (json) {
-        printJson(io, completion, runtime.secrets);
+        printJson(
+          io,
+          streamResult.replayed
+            ? { ...completion, replay: streamResult.replay }
+            : completion,
+          runtime.secrets,
+        );
+      } else if (streamResult.replayed) {
+        const content = completion.choices[0]?.message.content ?? '';
+        if (content.length > 0) {
+          io.stdout.write(content);
+          if (!content.endsWith('\n')) writeLine(io.stdout);
+        } else {
+          writeLine(io.stdout);
+        }
+        if (booleanOption(values, 'show-usage') === true) writeUsage(io, completion);
       } else {
         if (streamedContent.length > 0 && !streamedContent.endsWith('\n')) writeLine(io.stdout);
         if (booleanOption(values, 'show-usage') === true) writeUsage(io, completion);

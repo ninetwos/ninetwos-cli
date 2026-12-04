@@ -201,6 +201,88 @@ test('streaming completion writes text and JSON uses the final authoritative com
   assert.deepEqual(parsed.usage, { prompt_tokens: 5, completion_tokens: 2, total_tokens: 7 });
 });
 
+test('streaming JSON replay is surfaced as a completed replay and printed', async () => {
+  let posts = 0;
+  api.responder = (request, response) => {
+    posts += 1;
+    const body = JSON.parse(request.body);
+    assert.equal(body.stream, true);
+    sendJson(
+      response,
+      200,
+      completion(body, { id: requestId, content: 'stored replay text' }),
+      { 'x-request-id': requestId, 'content-type': 'application/json' },
+    );
+  };
+  const human = await runCli(
+    [
+      'completion',
+      '--model',
+      'replay-model',
+      '--max-completion-tokens',
+      '9',
+      '--stream',
+      '--idempotency-key',
+      'json-replay-key',
+      'replay this',
+    ],
+    { env: env() },
+  );
+  assert.equal(human.code, 0, human.stderr);
+  assert.equal(human.stdout, 'stored replay text\n');
+
+  const json = await runCli(
+    [
+      'completion',
+      '--model',
+      'replay-model',
+      '--max-completion-tokens',
+      '9',
+      '--stream',
+      '--idempotency-key',
+      'json-replay-key',
+      '--json',
+      'replay this',
+    ],
+    { env: env() },
+  );
+  assert.equal(json.code, 0, json.stderr);
+  const parsed = parseJson(json.stdout);
+  assert.equal(parsed.choices[0].message.content, 'stored replay text');
+  assert.equal(parsed.replay.replayed, true);
+  assert.equal(parsed.replay.transport, 'json');
+  assert.equal(parsed.replay.requestId, requestId);
+  assert.equal(posts, 2);
+});
+
+test('strict SDK structural validation rejects invalid input before network', async () => {
+  const result = await runCli(
+    [
+      'completion',
+      '--model',
+      'strict-model',
+      '--max-completion-tokens',
+      '5',
+      '--stop',
+      'a',
+      '--stop',
+      'b',
+      '--stop',
+      'c',
+      '--stop',
+      'd',
+      '--stop',
+      'e',
+      '--json',
+      'invalid stop count',
+    ],
+    { env: env() },
+  );
+  assert.equal(result.code, 12, result.stderr);
+  assert.equal(parseJson(result.stderr).error.code, 'invalid_stop');
+  assert.equal(api.requests.length, 0);
+});
+
 test('safe 429 retries preserve caller idempotency key and canonical body', async () => {
   const posts: Array<{ key: string; body: string }> = [];
   api.responder = (request, response) => {
