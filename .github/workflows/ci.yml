@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ninetwos/ninetwos-node
-          ref: c7258fb1a8eed33ac1a64ae7fb5ea7a532c5db98
+          ref: 860541c5474752599c2d737aba5dba963ee747e3
           path: sdk
           token: ${{ secrets.NINETWOS_SDK_TOKEN }}
 
