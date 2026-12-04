@@ -5,14 +5,13 @@
  * No machine-specific path is stored in package.json or this script. Provide
  * NINETWOS_SDK_DIR, NINETWOS_SDK_TARBALL, or --sdk-dir/--sdk-tarball.
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runNpm } from './lib/npm.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const args = process.argv.slice(2);
 const option = (name) => {
@@ -24,11 +23,11 @@ let sdkTarball = option('--sdk-tarball') ?? process.env.NINETWOS_SDK_TARBALL;
 if (!sdkTarball && sdkDir) {
   const temp = mkdtempSync(join(tmpdir(), 'ninetwos-cli-sdk-pack-'));
   try {
-    const packed = execFileSync(
-      npm,
-      ['pack', '--json', '--pack-destination', temp],
-      { cwd: resolve(sdkDir), encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
-    );
+    const packed = runNpm(['pack', '--json', '--pack-destination', temp], {
+      cwd: resolve(sdkDir),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
     const [result] = JSON.parse(packed);
     sdkTarball = join(temp, result.filename);
     const dependencies = [
@@ -36,8 +35,7 @@ if (!sdkTarball && sdkDir) {
       `@napi-rs/keyring@${pkg.optionalDependencies['@napi-rs/keyring']}`,
       ...Object.entries(pkg.devDependencies).map(([name, version]) => `${name}@${version}`),
     ];
-    execFileSync(
-      npm,
+    runNpm(
       ['install', '--ignore-scripts', '--no-save', '--package-lock=false', ...dependencies],
       { cwd: root, stdio: 'inherit' },
     );
@@ -51,8 +49,7 @@ if (!sdkTarball && sdkDir) {
     `@napi-rs/keyring@${pkg.optionalDependencies['@napi-rs/keyring']}`,
     ...Object.entries(pkg.devDependencies).map(([name, version]) => `${name}@${version}`),
   ];
-  execFileSync(
-    npm,
+  runNpm(
     ['install', '--ignore-scripts', '--no-save', '--package-lock=false', ...dependencies],
     { cwd: root, stdio: 'inherit' },
   );

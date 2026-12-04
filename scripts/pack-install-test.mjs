@@ -21,9 +21,9 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runNpm } from './lib/npm.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const temp = mkdtempSync(join(tmpdir(), 'ninetwos-cli-pack-'));
 const consumer = join(temp, 'consumer');
@@ -39,6 +39,20 @@ function run(command, args, options = {}) {
   });
 }
 
+
+function fileDependency(path) {
+  return `file:${path.replace(/\\/g, '/')}`;
+}
+
+function runNpmCommand(args, options = {}) {
+  return runNpm(args, {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+    timeout: 120_000,
+    ...options,
+  });
+}
 
 function runAsync(command, args, options = {}) {
   return new Promise((resolveRun, rejectRun) => {
@@ -89,8 +103,8 @@ function allFiles(directory) {
 
 let server;
 try {
-  run(npm, ['run', 'build']);
-  const pack = JSON.parse(run(npm, ['pack', '--json', '--pack-destination', temp]))[0];
+  runNpmCommand(['run', 'build']);
+  const pack = JSON.parse(runNpmCommand(['pack', '--json', '--pack-destination', temp]))[0];
   assert.ok(pack.filename.endsWith('.tgz'));
   const cliTarball = join(temp, pack.filename);
   const files = pack.files.map((file) => file.path);
@@ -136,7 +150,7 @@ try {
   let sdkTarball = process.env.NINETWOS_SDK_TARBALL;
   if (!sdkTarball && process.env.NINETWOS_SDK_DIR) {
     const sdkPack = JSON.parse(
-      run(npm, ['pack', '--json', '--pack-destination', temp], {
+      runNpmCommand(['pack', '--json', '--pack-destination', temp], {
         cwd: resolve(process.env.NINETWOS_SDK_DIR),
       }),
     )[0];
@@ -154,8 +168,8 @@ try {
         private: true,
         type: 'module',
         dependencies: {
-          '@ninetwos/cli': `file:${cliTarball}`,
-          '@ninetwos/sdk': `file:${sdkTarball}`,
+          '@ninetwos/cli': fileDependency(cliTarball),
+          '@ninetwos/sdk': fileDependency(sdkTarball),
           '@napi-rs/keyring': pkg.optionalDependencies['@napi-rs/keyring'],
         },
       },
@@ -163,7 +177,7 @@ try {
       2,
     ),
   );
-  run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: consumer });
+  runNpmCommand(['install', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: consumer });
 
   const installedCli = join(consumer, 'node_modules', '@ninetwos', 'cli');
   const installedSdk = join(consumer, 'node_modules', '@ninetwos', 'sdk');
