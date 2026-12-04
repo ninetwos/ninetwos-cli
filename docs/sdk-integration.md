@@ -4,21 +4,25 @@
 
 - Repository: `ninetwos/ninetwos-node`
 - Branch: `de-01b/initial-sdk`
-- Commit: `860541c5474752599c2d737aba5dba963ee747e3`
+- Commit: `479fb6fd3d0fae467befb33b0916d211724a1d8c`
 - Package/version: `@ninetwos/sdk@0.1.0-pre.0`
+- Final tarball SHA-256: `36390be54406e8b62bd432df7e15addc7ae47fc17f7c683b80ecb70592488357`
 - Runtime target: Node.js 22+, ESM
 
 The SDK was cloned and built separately. Its source tree was not modified.
-The CLI's `package.json` declares the intended release dependency exactly as
-`0.1.0-pre.0`; local development and clean-install tests use a tarball packed
-from the commit above. No local tarball path is committed.
+`479fb6f` is a test-only descendant of the earlier `860541c` runtime pin; the
+packed runtime artifact is byte-identical, so the CLI, MCP, and Action all
+consume the single artifact checksum above. The CLI's `package.json` declares
+the intended release dependency exactly as `0.1.0-pre.0`; local development
+and clean-install tests use a tarball packed from the commit above. No local
+tarball path is committed.
 
 Reproduce the development install from a separate SDK checkout:
 
 ```sh
 git clone https://github.com/ninetwos/ninetwos-node.git
 cd ninetwos-node
-git checkout 860541c5474752599c2d737aba5dba963ee747e3
+git checkout 479fb6fd3d0fae467befb33b0916d211724a1d8c
 npm ci
 npm run build
 npm pack --pack-destination /tmp/ninetwos-sdk-pack
