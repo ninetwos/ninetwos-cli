@@ -1,0 +1,56 @@
+{
+  "name": "@ninetwos/cli",
+  "version": "0.1.0-pre.0",
+  "description": "NINETWO's Zuv inference CLI with secure credentials, dynamic model capabilities and safe operation recovery",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "ninetwos": "./dist/cli.js",
+    "ninetwos-cli": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "SECURITY.md",
+    "docs/sdk-integration.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/cli.js',0o755)\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "test:built": "node --test test-built/*.test.mjs",
+    "setup:sdk": "node scripts/setup-sdk.mjs",
+    "verify:deps": "node scripts/verify-dependencies.mjs",
+    "pack:test": "node scripts/pack-install-test.mjs",
+    "ci": "npm run typecheck && npm test && npm run build && npm run test:built && npm run verify:deps && npm run pack:test"
+  },
+  "dependencies": {
+    "@ninetwos/sdk": "0.1.0-pre.0"
+  },
+  "optionalDependencies": {
+    "@napi-rs/keyring": "2.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

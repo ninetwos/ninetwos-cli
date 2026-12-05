@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'de-04/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-pack:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out CLI
+        uses: actions/checkout@v4
+        with:
+          path: cli
+
+      - name: Check out pinned SDK
+        uses: actions/checkout@v4
+        with:
+          repository: ninetwos/ninetwos-node
+          ref: 38fdba8a9b05cb059b7d7e36a4e44c373bdd395c
+          path: sdk
+          token: ${{ secrets.NINETWOS_SDK_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Build pinned SDK
+        working-directory: sdk
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install CLI dependencies and local SDK
+        working-directory: cli
+        env:
+          NINETWOS_SDK_DIR: ${{ github.workspace }}/sdk
+        run: npm run setup:sdk
+
+      - name: Typecheck
+        working-directory: cli
+        run: npm run typecheck
+
+      - name: Offline tests
+        working-directory: cli
+        env:
+          NINETWOS_DISABLE_KEYCHAIN: '1'
+        run: npm test
+
+      - name: Build
+        working-directory: cli
+        run: npm run build
+
+      - name: Built artifact smoke
+        working-directory: cli
+        run: npm run test:built
+
+      - name: Dependency and license verification
+        working-directory: cli
+        run: npm run verify:deps
+
+      - name: Clean pack/install test
+        working-directory: cli
+        env:
+          NINETWOS_SDK_DIR: ${{ github.workspace }}/sdk
+        run: npm run pack:test
