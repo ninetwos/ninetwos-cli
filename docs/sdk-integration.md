@@ -4,13 +4,13 @@
 
 - Repository: `ninetwos/ninetwos-node`
 - Branch: `de-01b/initial-sdk`
-- Commit: `479fb6fd3d0fae467befb33b0916d211724a1d8c`
+- Commit: `38fdba8a9b05cb059b7d7e36a4e44c373bdd395c`
 - Package/version: `@ninetwos/sdk@0.1.0-pre.0`
 - Final tarball SHA-256: `36390be54406e8b62bd432df7e15addc7ae47fc17f7c683b80ecb70592488357`
 - Runtime target: Node.js 22+, ESM
 
 The SDK was cloned and built separately. Its source tree was not modified.
-`479fb6f` is a test-only descendant of the earlier `860541c` runtime pin; the
+`38fdba8` aligns the public metering usage field names with the live contract; the
 packed runtime artifact is byte-identical, so the CLI, MCP, and Action all
 consume the single artifact checksum above. The CLI's `package.json` declares
 the intended release dependency exactly as `0.1.0-pre.0`; local development
@@ -22,7 +22,7 @@ Reproduce the development install from a separate SDK checkout:
 ```sh
 git clone https://github.com/ninetwos/ninetwos-node.git
 cd ninetwos-node
-git checkout 479fb6fd3d0fae467befb33b0916d211724a1d8c
+git checkout 38fdba8a9b05cb059b7d7e36a4e44c373bdd395c
 npm ci
 npm run build
 npm pack --pack-destination /tmp/ninetwos-sdk-pack
