@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Development-only setup for the pre-release @ninetwos-/sdk.
+ * Development-only setup for the @ninetwos-/sdk.
  *
  * No machine-specific path is stored in package.json or this script. Provide
  * NINETWOS_SDK_DIR, NINETWOS_SDK_TARBALL, or --sdk-dir/--sdk-tarball.
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { runNpm } from './lib/npm.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const SDK_SOURCE_COMMIT = '41aa8bfa9cb9545152691de32527a21b28cc509e';
+const SDK_SOURCE_COMMIT = '8d8b479111dfb8dca7d8a826f85305c63dfd3279';
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const args = process.argv.slice(2);
 const option = (name) => {

@@ -1,6 +1,6 @@
 {
   "name": "@ninetwos-/cli",
-  "version": "0.1.0-pre.0",
+  "version": "0.1.0",
   "description": "NINETWO's Zuv inference CLI with secure credentials, dynamic model capabilities and safe operation recovery",
   "license": "MIT",
   "contentPolicy": {
@@ -48,7 +48,7 @@
     "ci": "npm run typecheck && npm test && npm run build && npm run test:built && npm run verify:deps && npm run pack:test"
   },
   "dependencies": {
-    "@ninetwos-/sdk": "0.1.0-pre.0"
+    "@ninetwos-/sdk": "0.1.0"
   },
   "optionalDependencies": {
     "@napi-rs/keyring": "2.1.2"

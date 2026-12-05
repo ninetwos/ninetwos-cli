@@ -4,16 +4,16 @@
 
 - Repository: `ninetwos/ninetwos-node`
 - Branch: `de-01b/initial-sdk`
-- Commit: `41aa8bfa9cb9545152691de32527a21b28cc509e`
-- Package/version: `@ninetwos-/sdk@0.1.0-pre.0`
-- Final scoped tarball SHA-256: `fbcf0fdab749352b6eb6bdf986e9bcbd314204787345ee721e767591299769ba`
+- Commit: `8d8b479111dfb8dca7d8a826f85305c63dfd3279`
+- Package/version: `@ninetwos-/sdk@0.1.0`
+- Final scoped tarball SHA-256: `c93414be63138058dcd157f448e75153299d17e3bff1a6d407c7bc3b4fba85ff`
 - Runtime target: Node.js 22+, ESM
 
 The SDK was cloned and built separately. Its source tree was not modified.
 `41aa8bf` aligns the public metering usage field names with the live contract; the
 packed runtime artifact is byte-identical, so the CLI, MCP, and Action all
 consume the single artifact checksum above. The CLI's `package.json` declares
-the intended release dependency exactly as `0.1.0-pre.0`; local development
+the intended release dependency exactly as `0.1.0`; local development
 and clean-install tests use a tarball packed from the commit above. No local
 tarball path is committed.
 
@@ -22,13 +22,13 @@ Reproduce the development install from a separate SDK checkout:
 ```sh
 git clone https://github.com/ninetwos/ninetwos-node.git
 cd ninetwos-node
-git checkout 41aa8bfa9cb9545152691de32527a21b28cc509e
+git checkout 8d8b479111dfb8dca7d8a826f85305c63dfd3279
 npm ci
 npm run build
 npm pack --pack-destination /tmp/ninetwos-sdk-pack
 
 cd /path/to/ninetwos-cli
-NINETWOS_SDK_TARBALL=/tmp/ninetwos-sdk-pack/ninetwos--sdk-0.1.0-pre.0.tgz npm run setup:sdk
+NINETWOS_SDK_TARBALL=/tmp/ninetwos-sdk-pack/ninetwos--sdk-0.1.0.tgz npm run setup:sdk
 ```
 
 `npm run setup:sdk` installs the SDK with `--no-save` and does not publish.

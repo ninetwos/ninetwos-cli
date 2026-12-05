@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ninetwos/ninetwos-node
-          ref: 41aa8bfa9cb9545152691de32527a21b28cc509e
+          ref: 8d8b479111dfb8dca7d8a826f85305c63dfd3279
           path: sdk
 
       - name: Set up Node.js

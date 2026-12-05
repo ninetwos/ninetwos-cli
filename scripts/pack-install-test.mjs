@@ -105,7 +105,7 @@ let server;
 try {
   runNpmCommand(['run', 'build']);
   const pack = JSON.parse(runNpmCommand(['pack', '--json', '--pack-destination', temp]))[0];
-  assert.equal(pack.filename, 'ninetwos--cli-0.1.0-pre.0.tgz');
+  assert.equal(pack.filename, 'ninetwos--cli-0.1.0.tgz');
   const cliTarball = join(temp, pack.filename);
   const files = pack.files.map((file) => file.path);
   for (const required of [
@@ -143,10 +143,10 @@ try {
   const packedPkg = JSON.parse(readFileSync(join(extract, 'package', 'package.json'), 'utf8'));
   assert.deepEqual(packedPkg.contentPolicy, { class: 'dual-use' });
   assert.equal(packedPkg.name, '@ninetwos-/cli');
-  assert.equal(packedPkg.version, '0.1.0-pre.0');
+  assert.equal(packedPkg.version, '0.1.0');
   assert.equal(packedPkg.license, 'MIT');
   assert.equal(packedPkg.engines.node, '>=22');
-  assert.equal(packedPkg.dependencies['@ninetwos-/sdk'], '0.1.0-pre.0');
+  assert.equal(packedPkg.dependencies['@ninetwos-/sdk'], '0.1.0');
   assert.equal(packedPkg.dependencies['@ninetwos-/sdk'].startsWith('file:'), false);
 
   let sdkTarball = process.env.NINETWOS_SDK_TARBALL;
@@ -161,7 +161,7 @@ try {
   if (!sdkTarball || !existsSync(sdkTarball)) {
     throw new Error('Set NINETWOS_SDK_TARBALL or NINETWOS_SDK_DIR for the clean-install test.');
   }
-  assert.equal(basename(sdkTarball), 'ninetwos--sdk-0.1.0-pre.0.tgz');
+  assert.equal(basename(sdkTarball), 'ninetwos--sdk-0.1.0.tgz');
 
   writeFileSync(
     join(consumer, 'package.json'),
@@ -186,10 +186,10 @@ try {
   const installedSdk = join(consumer, 'node_modules', '@ninetwos-', 'sdk');
   assert.equal(JSON.parse(readFileSync(join(installedCli, 'package.json'), 'utf8')).name, '@ninetwos-/cli');
   assert.equal(JSON.parse(readFileSync(join(installedSdk, 'package.json'), 'utf8')).name, '@ninetwos-/sdk');
-  assert.equal(JSON.parse(readFileSync(join(installedCli, 'package.json'), 'utf8')).version, '0.1.0-pre.0');
-  assert.equal(JSON.parse(readFileSync(join(installedSdk, 'package.json'), 'utf8')).version, '0.1.0-pre.0');
+  assert.equal(JSON.parse(readFileSync(join(installedCli, 'package.json'), 'utf8')).version, '0.1.0');
+  assert.equal(JSON.parse(readFileSync(join(installedSdk, 'package.json'), 'utf8')).version, '0.1.0');
   const bin = join(installedCli, 'dist', 'cli.js');
-  assert.match(run(process.execPath, [bin, '--version']), /@ninetwos-\/cli 0\.1\.0-pre\.0/);
+  assert.match(run(process.execPath, [bin, '--version']), /@ninetwos-\/cli 0\.1\.0/);
 
   const requests = [];
   server = createServer((request, response) => {

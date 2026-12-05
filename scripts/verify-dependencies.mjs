@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Verify the small runtime dependency surface, exact pre-release SDK pin and
+ * Verify the small runtime dependency surface, exact SDK pin and
  * approved licenses of every installed production/optional dependency.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -36,8 +36,8 @@ function licenseAllowed(expression) {
 if (pkg.name !== '@ninetwos-/cli') failures.push(`unexpected package name ${pkg.name}`);
 if (pkg.license !== 'MIT') failures.push('CLI license must be MIT');
 if (pkg.engines?.node !== '>=22') failures.push('CLI must declare Node.js >=22');
-if (pkg.dependencies?.['@ninetwos-/sdk'] !== '0.1.0-pre.0') {
-  failures.push('The intended @ninetwos-/sdk pre-release dependency must be declared exactly');
+if (pkg.dependencies?.['@ninetwos-/sdk'] !== '0.1.0') {
+  failures.push('The intended @ninetwos-/sdk dependency must be declared exactly');
 }
 const expectedRuntime = new Set(['@ninetwos-/sdk']);
 for (const name of Object.keys(pkg.dependencies ?? {})) {
