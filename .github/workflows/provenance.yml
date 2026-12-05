@@ -1,0 +1,55 @@
+name: generate-provenance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    environment: npm-release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global npm@11.19.1
+      - name: Download exact release tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          gh release download v0.1.0 --repo "$GITHUB_REPOSITORY" \
+            --pattern 'ninetwos--cli-0.1.0.tgz' \
+            --dir "$RUNNER_TEMP/release"
+      - name: Generate Sigstore provenance for the exact tarball
+        run: |
+          export NODE_PATH="$(npm root --global)"
+          export TARBALL="$RUNNER_TEMP/release/ninetwos--cli-0.1.0.tgz"
+          export BUNDLE="$RUNNER_TEMP/cli-provenance.sigstore"
+          node <<'NODE'
+          const { createHash } = require('node:crypto');
+          const { readFileSync, writeFileSync } = require('node:fs');
+          const { generateProvenance } = require(`${process.env.NODE_PATH}/npm/node_modules/libnpmpublish/lib/provenance.js`);
+          const digest = createHash('sha512').update(readFileSync(process.env.TARBALL)).digest('hex');
+          const subject = {
+            name: 'pkg:npm/%40ninetwos-/cli@0.1.0',
+            digest: { sha512: digest },
+          };
+          generateProvenance([subject], {})
+            .then((bundle) => {
+              writeFileSync(process.env.BUNDLE, JSON.stringify(bundle));
+              console.log('Wrote provenance bundle for', subject.name);
+            })
+            .catch((error) => {
+              console.error(error);
+              process.exit(1);
+            });
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-provenance
+          path: ${{ runner.temp }}/cli-provenance.sigstore
