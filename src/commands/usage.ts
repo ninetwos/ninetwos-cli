@@ -34,7 +34,7 @@ export async function usageCommand(
     for (const record of result.data) {
       writeLine(
         io.stdout,
-        `${record.created_at}\t${record.id}\t${record.model.id}\t${record.outcome}\tinput=${record.usage.prompt_tokens}\toutput=${record.usage.completion_tokens}`,
+        `${record.created_at}\t${record.id}\t${record.model.id}\t${record.outcome}\tinput=${record.usage.input_tokens}\toutput=${record.usage.output_tokens}`,
       );
     }
   }
