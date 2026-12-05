@@ -82,7 +82,7 @@ async function readApiKey(
   }
   const ambient = envValue(io, 'NINETWOS_API_KEY');
   if (ambient) return { apiKey: ambient, source: 'env:NINETWOS_API_KEY' };
-  return { apiKey: await promptSecret(io, 'NINETWOS API key: '), source: 'prompt' };
+  return { apiKey: await promptSecret(io, 'NineTwo\'s API key: '), source: 'prompt' };
 }
 
 function requestedStorage(io: CliIO, values: ParsedCommand['values']): StorageKind | 'auto' {
