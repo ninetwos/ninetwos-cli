@@ -23,8 +23,8 @@ import {
   StreamInterruptedError,
   TerminalOutcomeError,
   TimeoutError,
-} from '@ninetwos/sdk';
-import type { PendingOperation } from '@ninetwos/sdk';
+} from '@ninetwos-/sdk';
+import type { PendingOperation } from '@ninetwos-/sdk';
 
 /** Stable process exit contract. These values are part of the CLI API. */
 export const EXIT_CODES = {

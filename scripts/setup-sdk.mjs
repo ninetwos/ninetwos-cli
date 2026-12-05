@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Development-only setup for the unpublished, pre-release @ninetwos/sdk.
+ * Development-only setup for the unpublished, pre-release @ninetwos-/sdk.
  *
  * No machine-specific path is stored in package.json or this script. Provide
  * NINETWOS_SDK_DIR, NINETWOS_SDK_TARBALL, or --sdk-dir/--sdk-tarball.
@@ -79,5 +79,5 @@ if (!sdkTarball && sdkDir) {
   process.exit(2);
 }
 console.log(
-  `Installed @ninetwos/sdk@${pkg.dependencies['@ninetwos/sdk']} for local development (source ${SDK_SOURCE_COMMIT}).`,
+  `Installed @ninetwos-/sdk@${pkg.dependencies['@ninetwos-/sdk']} for local development (source ${SDK_SOURCE_COMMIT}).`,
 );

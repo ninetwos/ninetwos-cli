@@ -5,8 +5,8 @@
 - Repository: `ninetwos/ninetwos-node`
 - Branch: `de-01b/initial-sdk`
 - Commit: `38fdba8a9b05cb059b7d7e36a4e44c373bdd395c`
-- Package/version: `@ninetwos/sdk@0.1.0-pre.0`
-- Final tarball SHA-256: `36390be54406e8b62bd432df7e15addc7ae47fc17f7c683b80ecb70592488357`
+- Package/version: `@ninetwos-/sdk@0.1.0-pre.0`
+- Final scoped tarball SHA-256: `fbcf0fdab749352b6eb6bdf986e9bcbd314204787345ee721e767591299769ba`
 - Runtime target: Node.js 22+, ESM
 
 The SDK was cloned and built separately. Its source tree was not modified.
@@ -28,7 +28,7 @@ npm run build
 npm pack --pack-destination /tmp/ninetwos-sdk-pack
 
 cd /path/to/ninetwos-cli
-NINETWOS_SDK_TARBALL=/tmp/ninetwos-sdk-pack/ninetwos-sdk-0.1.0-pre.0.tgz npm run setup:sdk
+NINETWOS_SDK_TARBALL=/tmp/ninetwos-sdk-pack/ninetwos--sdk-0.1.0-pre.0.tgz npm run setup:sdk
 ```
 
 `npm run setup:sdk` installs the SDK with `--no-save` and does not publish.

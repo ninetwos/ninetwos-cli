@@ -1,5 +1,5 @@
 import { createInterface } from 'node:readline';
-import type { ChatCompletion, ChatCompletionRequest } from '@ninetwos/sdk';
+import type { ChatCompletion, ChatCompletionRequest } from '@ninetwos-/sdk';
 import {
   booleanOption,
   integerOption,

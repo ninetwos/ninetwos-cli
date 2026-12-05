@@ -33,13 +33,13 @@ function licenseAllowed(expression) {
   return false;
 }
 
-if (pkg.name !== '@ninetwos/cli') failures.push(`unexpected package name ${pkg.name}`);
+if (pkg.name !== '@ninetwos-/cli') failures.push(`unexpected package name ${pkg.name}`);
 if (pkg.license !== 'MIT') failures.push('CLI license must be MIT');
 if (pkg.engines?.node !== '>=22') failures.push('CLI must declare Node.js >=22');
-if (pkg.dependencies?.['@ninetwos/sdk'] !== '0.1.0-pre.0') {
-  failures.push('The intended @ninetwos/sdk pre-release dependency must be declared exactly');
+if (pkg.dependencies?.['@ninetwos-/sdk'] !== '0.1.0-pre.0') {
+  failures.push('The intended @ninetwos-/sdk pre-release dependency must be declared exactly');
 }
-const expectedRuntime = new Set(['@ninetwos/sdk']);
+const expectedRuntime = new Set(['@ninetwos-/sdk']);
 for (const name of Object.keys(pkg.dependencies ?? {})) {
   if (!expectedRuntime.has(name)) failures.push(`unexpected runtime dependency: ${name}`);
 }
@@ -53,7 +53,7 @@ if (/(?:\/Users\/|\/private\/var\/|\/tmp\/|file:)/.test(serialized)) {
 }
 
 const queue = [
-  { name: '@ninetwos/sdk', optional: false },
+  { name: '@ninetwos-/sdk', optional: false },
   { name: '@napi-rs/keyring', optional: true },
 ];
 const seen = new Set();
@@ -88,7 +88,7 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  `Dependency verification passed: @ninetwos/sdk pinned, ${checked} installed production/optional packages have approved licenses.`,
+  `Dependency verification passed: @ninetwos-/sdk pinned, ${checked} installed production/optional packages have approved licenses.`,
 );
 console.log(
   'Native keyring packages are checked by their npm license declarations; upstream third-party notices remain in their platform packages.',

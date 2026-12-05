@@ -5,7 +5,7 @@ import {
   type ChatCompletionRequest,
   type Model,
   type PendingOperation,
-} from '@ninetwos/sdk';
+} from '@ninetwos-/sdk';
 import { integerOption, stringOption, type ParsedCommand } from './args.js';
 import { configError, inputError } from './errors.js';
 import { readBoundedFile, writePrivateFile } from './input.js';
@@ -115,7 +115,7 @@ export function createClient(
       timeoutMs: settings.recoveryTimeoutMs,
       pollIntervalMs: settings.recoveryPollMs,
     },
-    userAgent: `@ninetwos/cli/${CLI_VERSION} @ninetwos/sdk/${SDK_VERSION} node/${process.versions.node}`,
+    userAgent: `@ninetwos-/cli/${CLI_VERSION} @ninetwos-/sdk/${SDK_VERSION} node/${process.versions.node}`,
   });
 }
 

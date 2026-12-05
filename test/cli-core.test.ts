@@ -2,7 +2,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { canonicalChatRequest } from '@ninetwos/sdk';
+import { canonicalChatRequest } from '@ninetwos-/sdk';
 import { isolatedEnv, parseJson, runCli, tempDirectory } from './helpers/harness.js';
 import {
   completion,

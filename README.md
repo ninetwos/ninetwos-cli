@@ -1,13 +1,13 @@
-# @ninetwos/cli
+# @ninetwos-/cli
 
 Node.js 22+ TypeScript CLI for the NINETWO's Zuv inference API. It is a
 thin, automation-friendly consumer of the pre-release
-[`@ninetwos/sdk`](https://github.com/ninetwos/ninetwos-node): all HTTP,
+[`@ninetwos-/sdk`](https://github.com/ninetwos/ninetwos-node): all HTTP,
 timeouts, safe retries, idempotency, streaming, errors, and recovery go through
 the SDK's shared transport/operation layer.
 
 > Pre-release `0.1.0-pre.0`. This package is not published. The intended
-> release dependency is `@ninetwos/sdk@0.1.0-pre.0`; local development uses a
+> release dependency is `@ninetwos-/sdk@0.1.0-pre.0`; local development uses a
 > packed SDK tarball. There is no default model identity and no hardcoded
 > context/output token limit.
 
@@ -298,7 +298,7 @@ with the pinned SDK tarball, and invoke the installed binary.
 ### Dependency and license choices
 
 The CLI is MIT licensed. Runtime dependencies are intentionally limited to the
-exact pre-release `@ninetwos/sdk` and the optional native
+exact pre-release `@ninetwos-/sdk` and the optional native
 `@napi-rs/keyring` (MIT). SDK runtime dependencies remain empty. TypeScript,
 `tsx`, and Node types are development-only. `verify:deps` checks the installed
 production/optional tree for approved MIT/Apache/BSD/ISC/0BSD-style licenses

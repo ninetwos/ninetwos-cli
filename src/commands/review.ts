@@ -1,4 +1,4 @@
-import type { ChatCompletionRequest } from '@ninetwos/sdk';
+import type { ChatCompletionRequest } from '@ninetwos-/sdk';
 import {
   booleanOption,
   integerOption,

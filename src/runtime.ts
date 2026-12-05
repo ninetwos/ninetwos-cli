@@ -1,4 +1,4 @@
-import type { NinetwosClient } from '@ninetwos/sdk';
+import type { NinetwosClient } from '@ninetwos-/sdk';
 import { stringOption, type ParsedCommand } from './args.js';
 import { loadConfig, selectedProfile } from './config.js';
 import { envValue } from './io.js';

@@ -72,7 +72,7 @@ export class NapiKeychainAdapter implements KeychainAdapter {
 }
 
 export function keychainService(io: CliIO): string {
-  return envValue(io, 'NINETWOS_KEYCHAIN_SERVICE') ?? '@ninetwos/cli';
+  return envValue(io, 'NINETWOS_KEYCHAIN_SERVICE') ?? '@ninetwos-/cli';
 }
 
 export interface ResolvedCredential {

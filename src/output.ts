@@ -1,4 +1,4 @@
-import { APIError, NinetwosError } from '@ninetwos/sdk';
+import { APIError, NinetwosError } from '@ninetwos-/sdk';
 import {
   errorCode,
   errorOperation,
