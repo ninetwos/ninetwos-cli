@@ -2,7 +2,8 @@
 /**
  * Build, pack, clean-install and exercise the exact publish artifact.
  *
- * Requires NINETWOS_SDK_TARBALL or NINETWOS_SDK_DIR for the unpublished SDK.
+ * Requires NINETWOS_SDK_TARBALL or NINETWOS_SDK_DIR so the clean-install
+ * test uses the exact SDK build selected by the caller.
  * Never publishes and never writes outside a temporary directory.
  */
 import assert from 'node:assert/strict';
