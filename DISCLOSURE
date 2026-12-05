@@ -1,0 +1,13 @@
+NINETWOS CLI dual-use disclosure
+
+This package includes `ninetwos review` and `ninetwos security review`, which
+send explicitly supplied source code or patches to NINETWOS for security and
+correctness analysis. Results can identify potential vulnerabilities and
+suggest remediations.
+
+These capabilities are intended for defensive security work on code that the
+user owns or is explicitly authorized to assess. The CLI reads only content
+named by the caller through paths, `--file`, `--content`, or stdin. It does not
+enumerate directories, execute reviewed code, or autonomously scan systems.
+Users are responsible for authorization and for reviewing findings before
+acting on them.

@@ -3,6 +3,9 @@
   "version": "0.1.0-pre.0",
   "description": "NINETWO's Zuv inference CLI with secure credentials, dynamic model capabilities and safe operation recovery",
   "license": "MIT",
+  "contentPolicy": {
+    "class": "dual-use"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -24,6 +27,7 @@
     "dist",
     "README.md",
     "SECURITY.md",
+    "DISCLOSURE",
     "docs/sdk-integration.md",
     "LICENSE"
   ],

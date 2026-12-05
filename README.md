@@ -6,12 +6,15 @@ thin, automation-friendly consumer of the pre-release
 timeouts, safe retries, idempotency, streaming, errors, and recovery go through
 the SDK's shared transport/operation layer.
 
-> Pre-release `0.1.0-pre.0`. This package is not published. The intended
-> release dependency is `@ninetwos-/sdk@0.1.0-pre.0`; local development uses a
-> packed SDK tarball. There is no default model identity and no hardcoded
-> context/output token limit.
+> Pre-release `0.1.0-pre.0`, published on the npm `next` dist-tag.
 
-## Install and build from source
+## Install
+
+```sh
+npm install --global @ninetwos-/cli@next
+```
+
+## Development
 
 Requirements: Node.js 22 or newer and npm.
 
@@ -27,11 +30,10 @@ npm run pack:test
 ```
 
 `scripts/setup-sdk.mjs` accepts `NINETWOS_SDK_DIR`,
-`NINETWOS_SDK_TARBALL`, `--sdk-dir`, or `--sdk-tarball`. It installs the
-unpublished SDK with `--no-save` and does not write machine-specific paths or
-publish anything. `package.json` retains the intended release dependency.
-`package-lock.json` is deliberately not committed while the SDK is
-unpublished; dependency verification checks the installed production tree.
+`NINETWOS_SDK_TARBALL`, `--sdk-dir`, or `--sdk-tarball`. It installs the SDK
+with `--no-save` and does not write machine-specific paths. `package.json`
+retains the release dependency. `package-lock.json` is deliberately not
+committed; dependency verification checks the installed production tree.
 
 For a global-style local smoke test after building:
 

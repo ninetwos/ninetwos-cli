@@ -115,6 +115,7 @@ try {
     'package.json',
     'README.md',
     'SECURITY.md',
+    'DISCLOSURE',
     'docs/sdk-integration.md',
     'LICENSE',
   ]) {
@@ -140,6 +141,7 @@ try {
     assert.ok(!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(content), `private key in ${file}`);
   }
   const packedPkg = JSON.parse(readFileSync(join(extract, 'package', 'package.json'), 'utf8'));
+  assert.deepEqual(packedPkg.contentPolicy, { class: 'dual-use' });
   assert.equal(packedPkg.name, '@ninetwos-/cli');
   assert.equal(packedPkg.version, '0.1.0-pre.0');
   assert.equal(packedPkg.license, 'MIT');
