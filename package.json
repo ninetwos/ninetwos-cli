@@ -29,7 +29,8 @@
   ],
   "sideEffects": false,
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
@@ -52,5 +53,14 @@
     "@types/node": "22.19.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ninetwos/ninetwos-cli.git"
+  },
+  "homepage": "https://docs.ninetwos.com",
+  "bugs": {
+    "url": "https://github.com/ninetwos/ninetwos-cli/issues"
+  },
+  "author": "NINETWO's"
 }
