@@ -29,7 +29,6 @@ jobs:
           repository: ninetwos/ninetwos-node
           ref: 38fdba8a9b05cb059b7d7e36a4e44c373bdd395c
           path: sdk
-          token: ${{ secrets.NINETWOS_SDK_TOKEN }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
