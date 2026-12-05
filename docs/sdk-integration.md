@@ -1,9 +1,9 @@
 # SDK integration notes
 
-## Qualified source used for DE-04
+## Verified source used for public contract
 
 - Repository: `ninetwos/ninetwos-node`
-- Branch: `de-01b/initial-sdk`
+- Branch: `v0.1.0`
 - Commit: `8d8b479111dfb8dca7d8a826f85305c63dfd3279`
 - Package/version: `@ninetwos-/sdk@0.1.0`
 - Final scoped tarball SHA-256: `c93414be63138058dcd157f448e75153299d17e3bff1a6d407c7bc3b4fba85ff`
@@ -33,7 +33,7 @@ NINETWOS_SDK_TARBALL=/tmp/ninetwos-sdk-pack/ninetwos--sdk-0.1.0.tgz npm run setu
 
 `npm run setup:sdk` installs the SDK with `--no-save` and does not publish.
 When `NINETWOS_SDK_DIR` is used, setup verifies that the checkout's `HEAD` is
-the qualified commit above and refuses a different source. Tarball-based setup
+the verified commit above and refuses a different source. Tarball-based setup
 relies on the caller supplying a tarball packed from that commit.
 `npm run pack:test` installs the packed CLI and packed SDK into a fresh
 temporary consumer and exercises the installed binary against a local mock

@@ -7,7 +7,7 @@ export function printVersion(io: CliIO): void {
 
 export function printHelp(io: CliIO): void {
   io.stdout.write(`${CLI_NAME} ${CLI_VERSION}
-Node.js 22+ CLI for the NINETWO's Zuv inference API.
+Node.js 22+ CLI for the NineTwo's Zuv inference API.
 
 Usage:
   ninetwos auth configure [--profile NAME] [--storage auto|keychain|file]

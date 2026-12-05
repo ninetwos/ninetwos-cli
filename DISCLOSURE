@@ -1,7 +1,7 @@
-NINETWOS CLI dual-use disclosure
+NineTwo's CLI dual-use disclosure
 
 This package includes `ninetwos review` and `ninetwos security review`, which
-send explicitly supplied source code or patches to NINETWOS for security and
+send explicitly supplied source code or patches to NineTwo's for security and
 correctness analysis. Results can identify potential vulnerabilities and
 suggest remediations.
 

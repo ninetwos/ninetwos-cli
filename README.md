@@ -1,118 +1,70 @@
-# @ninetwos-/cli
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ninetwos/ninetwos-docs/main/public/media/ninetwos-white.svg">
+    <img alt="NineTwo's" src="https://raw.githubusercontent.com/ninetwos/ninetwos-docs/main/public/media/ninetwos-black.svg" width="220">
+  </picture>
+</p>
 
-Node.js 22+ TypeScript CLI for the NINETWO's Zuv inference API. It is a
-thin, automation-friendly consumer of the
-[`@ninetwos-/sdk`](https://github.com/ninetwos/ninetwos-node): all HTTP,
-timeouts, safe retries, idempotency, streaming, errors, and recovery go through
-the SDK's shared transport/operation layer.
+# NineTwo's CLI
 
-> Production release `0.1.0`.
+The official command-line interface for Zuv. Package: `@ninetwos-/cli`.
 
-## Install
+[![npm](https://img.shields.io/npm/v/@ninetwos-/cli?label=npm)](https://www.npmjs.com/package/@ninetwos-/cli) [![Node](https://img.shields.io/badge/node-22%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/) [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[Documentation](https://docs.ninetwos.com) · [Console](https://console.ninetwos.com) · [CLI guide](https://docs.ninetwos.com/docs/cli) · [Releases](https://github.com/ninetwos/ninetwos-cli/releases)
+
+## Installation
 
 ```sh
 npm install --global @ninetwos-/cli
 ```
 
-## Development
+Node.js 22 or newer is required. The package installs both `ninetwos` and
+`ninetwos-cli` executables.
 
-Requirements: Node.js 22 or newer and npm.
-
-```sh
-# Point at the pinned SDK checkout or a tarball packed from it.
-NINETWOS_SDK_DIR=/path/to/ninetwos-node npm run setup:sdk
-npm run typecheck
-npm test
-npm run build
-npm run test:built
-npm run verify:deps
-npm run pack:test
-```
-
-`scripts/setup-sdk.mjs` accepts `NINETWOS_SDK_DIR`,
-`NINETWOS_SDK_TARBALL`, `--sdk-dir`, or `--sdk-tarball`. It installs the SDK
-with `--no-save` and does not write machine-specific paths. `package.json`
-retains the release dependency. `package-lock.json` is deliberately not
-committed; dependency verification checks the installed production tree.
-
-For a global-style local smoke test after building:
+## Quick start
 
 ```sh
-node dist/cli.js --version
-node dist/cli.js models list --json
-```
+export NINETWOS_API_KEY='ntw_...'
 
-## Authentication and credential storage
-
-### Headless/CI (preferred)
-
-Set `NINETWOS_API_KEY` in the process environment. Optionally set
-`NINETWOS_BASE_URL`. No disk credential is required and no secret is printed.
-
-```sh
-export NINETWOS_API_KEY='…'
-export NINETWOS_BASE_URL='https://api.example.com' # optional; HTTPS required
 ninetwos auth verify --json
-ninetwos models list --json
+ninetwos models list
+ninetwos chat --model zuv-0.5 'Hello'
 ```
 
-`--api-key-env NAME` selects a different environment variable for a command.
-`NINETWOS_API_KEY` takes precedence over a stored profile, so automation is
-explicit and reproducible.
+For automation, `NINETWOS_API_KEY` is the preferred credential source. The
+optional `NINETWOS_BASE_URL` defaults to `https://api.ninetwos.com`.
+
+## Authentication
+
+### Headless and CI
+
+```sh
+export NINETWOS_API_KEY='ntw_...'
+ninetwos auth verify --json
+```
+
+`--api-key-env NAME` selects a different environment variable. The environment
+takes precedence over stored profiles, and secrets are never printed.
 
 ### OS keychain
 
-`ninetwos auth configure` stores the API key with
-[`@napi-rs/keyring`](https://www.npmjs.com/package/@napi-rs/keyring):
-
-- macOS: Keychain Services;
-- Windows: Credential Manager;
-- Linux: Secret Service (GNOME Keyring, KWallet, or compatible).
-
-Linux is explicitly pinned to Secret Service; the CLI does not silently use a
-non-persistent kernel keyring. The keychain account is the profile name.
-`NINETWOS_DISABLE_KEYCHAIN=1` is available for tests/diagnostics to simulate an
-unavailable OS store; it never enables plaintext fallback by itself.
-
-Non-interactive key sources are:
+`ninetwos auth configure` stores the key in macOS Keychain, Windows Credential
+Manager, or Linux Secret Service. Non-interactive sources are supported:
 
 ```sh
 printenv NINETWOS_API_KEY | ninetwos auth configure --api-key-stdin
 ninetwos auth configure --api-key-file /explicit/path/key.txt
-NINETWOS_API_KEY='…' ninetwos auth configure --api-key-env NINETWOS_API_KEY
 ```
 
-With no source option on a terminal, the CLI prompts with echo disabled. It
-never accepts a secret as a command-line positional argument and never prints
-the key, including in `--json`, errors, or verbose diagnostics.
-
-### Explicit secure fallback
-
-If no OS store exists, use the environment path above or explicitly opt into
-the file backend:
+If no OS store exists, explicitly select the `0600` file backend:
 
 ```sh
-ninetwos auth configure --storage file --api-key-stdin
-# equivalent for one invocation:
-NINETWOS_CREDENTIAL_STORE=file ninetwos auth configure --api-key-stdin
+printenv NINETWOS_API_KEY | ninetwos auth configure --storage file --api-key-stdin
 ```
 
-`--storage auto` (the default) and `--storage keychain` **fail closed** when
-the OS store is unavailable; they do not silently write a plaintext secret.
-The file fallback is an explicit unencrypted JSON config with POSIX mode
-`0600` (and a private config directory). There is no custom encryption. The
-CLI refuses to read a config that is group/other accessible, rejects symlink
-config paths, writes atomically, and never prints the stored key.
-
-Config locations:
-
-- `NINETWOS_CONFIG_FILE`, or `NINETWOS_CONFIG_DIR/config.json` when set;
-- Windows: `%APPDATA%\ninetwos\config.json`;
-- macOS/Linux: `$XDG_CONFIG_HOME/ninetwos/config.json` or
-  `~/.config/ninetwos/config.json`.
-
-`auth logout` removes the selected profile's stored credential and metadata.
-It cannot unset an environment variable in the parent shell.
+`--storage auto` and `--storage keychain` fail closed rather than silently
+writing plaintext credentials.
 
 ## Commands
 
@@ -321,6 +273,13 @@ or strip third-party components. Review those notices before redistribution.
 - The CLI does not calculate token counts, prices, charges, or settlement
   outcomes; those remain server-authoritative.
 
+## Support and security
+
+- [Documentation](https://docs.ninetwos.com/docs/cli)
+- [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
+- [Support](SUPPORT.md)
+
 ## License
 
-MIT. See [LICENSE](LICENSE) and [SECURITY.md](SECURITY.md).
+MIT © NineTwo's. See [LICENSE](LICENSE).
