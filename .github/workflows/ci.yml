@@ -19,12 +19,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out CLI
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: cli
 
       - name: Check out pinned SDK
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ninetwos/ninetwos-node
           ref: 8d8b479111dfb8dca7d8a826f85305c63dfd3279
