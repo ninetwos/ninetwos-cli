@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { runNpm } from './lib/npm.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const SDK_SOURCE_COMMIT = 'fd8facb64ccb362ea876d33483925d6cef845c0a';
+const SDK_SOURCE_COMMIT = '5fb356648149743d3129c6ff1de8bed6a56a0552';
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const args = process.argv.slice(2);
 const option = (name) => {

@@ -50,18 +50,32 @@ takes precedence over stored profiles, and secrets are never printed.
 ### Account and agent operations
 
 Shared agents, executions, Missions and Monitor records are account-scoped and
-use a `ntwd_` CLI/device credential, not an inference API key:
+use a `ntwd_` CLI/device credential, not an inference API key. Start the
+browser-based PKCE authorization flow with:
+
+```sh
+ninetwos auth login --device-name "build-runner"
+# Headless: print the URL instead of opening a browser.
+ninetwos auth login --no-browser
+```
+
+The CLI listens only on a loopback callback, validates the callback state,
+exchanges the one-time handoff code, and stores the resulting device token in
+the OS keychain (or an explicitly selected 0600 file backend). For automation
+where the token was issued elsewhere:
 
 ```sh
 export NINETWOS_DEVICE_TOKEN='ntwd_...'
 export NINETWOS_BASE_URL='https://api.ninetwos.com'
+ninetwos auth verify --credential-type device --json
 ninetwos agents list --json
 ```
 
 `--api-key-env NAME` can select a different variable for these operations.
-`NINETWOS_DEVICE_TOKEN` is preferred when it is set. The device token is bound
-to its organization/project by the server; tenant identifiers are never
-inferred from caller-controlled local state.
+When both an inference key and a device token are present, choose explicitly
+with `ninetwos auth verify --credential-type inference|device`. The device
+token is bound to its organization/project by the server; tenant identifiers
+are never inferred from caller-controlled local state.
 
 ### OS keychain
 

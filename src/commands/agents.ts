@@ -53,7 +53,13 @@ async function configFromFile(io: CliIO, values: ParsedCommand['values']) {
   if (!path || stringListOption(values, 'file').length !== 1) {
     throw usageError('Provide exactly one --file PATH containing a ninetwos.agent/v1 JSON document.');
   }
-  const parsed = JSON.parse(decodeUtf8(await readBoundedFile(io, path, 1_048_576), path)) as unknown;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(decodeUtf8(await readBoundedFile(io, path, 1_048_576), path)) as unknown;
+  } catch (error) {
+    if (error instanceof SyntaxError) throw inputError(`Agent configuration file is not valid JSON: ${error.message}`);
+    throw error;
+  }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw inputError('The agent configuration file must contain a JSON object.');
   }

@@ -10,7 +10,7 @@ import { inputError } from './errors.js';
  * the discovery fields; the fields are read defensively at runtime.
  */
 export const MAX_REASONING_EFFORT_CHARS = 64;
-const REASONING_EFFORT_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
+const REASONING_EFFORT_PATTERN = /^(?!default$)[a-z][a-z0-9_-]{0,63}$/;
 
 export interface ReasoningDiscovery {
   id: string;
@@ -29,7 +29,7 @@ export function parseReasoningEffort(value: string | undefined): string | undefi
     !REASONING_EFFORT_PATTERN.test(normalized)
   ) {
     throw inputError(
-      '--reasoning-effort must be a model-defined identifier (letters, digits, dot, underscore, colon, or dash).',
+      '--reasoning-effort must be a model-defined lowercase identifier (letters, digits, underscore, or dash, maximum 64 characters; default is UI-only).',
       { value },
     );
   }

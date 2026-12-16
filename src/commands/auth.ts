@@ -19,6 +19,7 @@ import { envValue, writeLine, type CliIO } from '../io.js';
 import { printHuman, printJson, printWarning } from '../output.js';
 import { clientSettings, createClient } from '../sdk.js';
 import type { ParsedCommand } from '../args.js';
+import { loginCommand } from './device-login.js';
 
 function getMissingApiKey(message: string, details?: Record<string, unknown>): CliError {
   return missingApiKey(message, details);
@@ -146,18 +147,31 @@ export async function verifyCommand(
     data,
     stringOption(values, 'profile') ?? envValue(io, 'NINETWOS_PROFILE'),
   );
-  const deviceToken = stringOption(values, 'api-key-env')
-    ? envValue(io, stringOption(values, 'api-key-env')!)
-    : envValue(io, 'NINETWOS_DEVICE_TOKEN');
-  const credential = deviceToken
-    ? { apiKey: deviceToken, source: 'environment' as const, profileName: name, profile }
-    : await resolveCredential(
-        io,
-        data,
-        name,
-        profile,
-        stringOption(values, 'api-key-env'),
-      );
+  const credentialType = stringOption(values, 'credential-type');
+  if (credentialType !== undefined && credentialType !== 'device' && credentialType !== 'inference') {
+    throw usageError('--credential-type must be inference or device.');
+  }
+  const explicitEnvName = stringOption(values, 'api-key-env');
+  const explicitEnvValue = explicitEnvName ? envValue(io, explicitEnvName) : undefined;
+  const ambientDevice = envValue(io, 'NINETWOS_DEVICE_TOKEN');
+  const inferredDevice = explicitEnvValue?.startsWith('ntwd_')
+    ? explicitEnvValue
+    : !explicitEnvName
+      ? ambientDevice
+      : undefined;
+  let credential: Awaited<ReturnType<typeof resolveCredential>>;
+  if (credentialType === 'device' || (credentialType === undefined && inferredDevice)) {
+    const deviceToken = credentialType === 'device' ? (explicitEnvValue ?? ambientDevice) : inferredDevice;
+    if (!deviceToken || !deviceToken.startsWith('ntwd_')) {
+      throw usageError('Device verification requires a valid NINETWOS_DEVICE_TOKEN (or --api-key-env).');
+    }
+    credential = { apiKey: deviceToken, source: 'environment' as const, profileName: name, profile };
+  } else {
+    credential = await resolveCredential(io, data, name, profile, explicitEnvName);
+    if (credential.apiKey.startsWith('ntwd_')) {
+      throw usageError('The selected credential is a device token; pass --credential-type device.');
+    }
+  }
   if (io.secrets && !io.secrets.includes(credential.apiKey)) {
     io.secrets.push(credential.apiKey);
   }
@@ -267,9 +281,10 @@ export async function authCommand(
   action: string,
 ): Promise<number> {
   if (action === 'configure') return configureCommand(io, values);
+  if (action === 'login') return loginCommand(io, values);
   if (action === 'verify' || action === 'status') return verifyCommand(io, values);
   if (action === 'logout') return logoutCommand(io, values);
-  throw usageError('Usage: ninetwos auth configure|verify|logout [--profile NAME]');
+  throw usageError('Usage: ninetwos auth configure|login|verify|logout [--profile NAME]');
 }
 
 export function parseStorageForTest(raw: string): StorageKind {

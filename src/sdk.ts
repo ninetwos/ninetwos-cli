@@ -152,6 +152,7 @@ export function buildChatRequest(input: {
   topP?: number;
   stop?: string[];
   reasoningEffort?: string;
+  contextProfile?: string;
   stream?: boolean;
   includeUsage?: boolean;
 }): ChatCompletionRequest {
@@ -165,6 +166,7 @@ export function buildChatRequest(input: {
   if (input.topP !== undefined) request.top_p = input.topP;
   if (input.stop && input.stop.length > 0) request.stop = input.stop;
   if (input.reasoningEffort !== undefined) request.reasoning_effort = input.reasoningEffort;
+  if (input.contextProfile !== undefined) request.context_profile = input.contextProfile;
   if (input.includeUsage !== undefined) {
     request.stream_options = { include_usage: input.includeUsage };
   }

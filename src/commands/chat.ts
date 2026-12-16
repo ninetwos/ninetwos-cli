@@ -23,7 +23,7 @@ import {
   savePendingOperation,
 } from '../sdk.js';
 import { parseReasoningEffort } from '../reasoning.js';
-import { createModelOperation } from '../operation.js';
+
 
 interface ChatCommandOptions {
   mode: 'chat' | 'completion';
@@ -63,16 +63,19 @@ function requestParameters(values: ParsedCommand['values']): {
   topP?: number;
   stop?: string[];
   reasoningEffort?: string;
+  contextProfile?: string;
 } {
   const temperature = numberOption(values, 'temperature', { min: 0, max: 2 });
   const topP = numberOption(values, 'top-p', { min: 0, max: 1 });
   const stop = stringListOption(values, 'stop');
   const reasoning = parseReasoningEffort(stringOption(values, 'reasoning-effort'));
+  const contextProfile = stringOption(values, 'context-profile');
   return {
     ...(temperature !== undefined ? { temperature } : {}),
     ...(topP !== undefined ? { topP } : {}),
     ...(stop.length > 0 ? { stop } : {}),
     ...(reasoning ? { reasoningEffort: reasoning } : {}),
+    ...(contextProfile ? { contextProfile } : {}),
   };
 }
 
@@ -224,7 +227,7 @@ async function interactiveChat(
         ...(stream ? { includeUsage: true } : {}),
       });
       const key = baseKey ? `${baseKey}-turn-${turn}` : undefined;
-      const operation = createModelOperation(runtime.client, request, {
+      const operation = runtime.client.chat.completions.operation(request, {
         ...(key ? { idempotencyKey: key } : {}),
       });
       try {
@@ -385,7 +388,7 @@ export async function chatCommand(
   });
 
   const key = idempotencyKey(io, values);
-  const operation = createModelOperation(runtime.client, request, {
+  const operation = runtime.client.chat.completions.operation(request, {
     ...(key ? { idempotencyKey: key } : {}),
   });
   const operationPath = stringOption(values, 'operation-file');

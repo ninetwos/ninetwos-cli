@@ -4,7 +4,7 @@
 
 - Repository: `ninetwos/ninetwos-node`
 - Branch: `v0.1.0`
-- Commit: `fd8facb64ccb362ea876d33483925d6cef845c0a`
+- Commit: `5fb356648149743d3129c6ff1de8bed6a56a0552`
 - Package/version: `@ninetwos-/sdk@0.1.0`
 - Final scoped tarball SHA-256: `c93414be63138058dcd157f448e75153299d17e3bff1a6d407c7bc3b4fba85ff`
 - Runtime target: Node.js 22+, ESM
@@ -22,7 +22,7 @@ Reproduce the development install from a separate SDK checkout:
 ```sh
 git clone https://github.com/ninetwos/ninetwos-node.git
 cd ninetwos-node
-git checkout fd8facb64ccb362ea876d33483925d6cef845c0a
+git checkout 5fb356648149743d3129c6ff1de8bed6a56a0552
 npm ci
 npm run build
 npm pack --pack-destination /tmp/ninetwos-sdk-pack
