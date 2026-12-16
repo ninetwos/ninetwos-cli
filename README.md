@@ -47,6 +47,22 @@ ninetwos auth verify --json
 `--api-key-env NAME` selects a different environment variable. The environment
 takes precedence over stored profiles, and secrets are never printed.
 
+### Account and agent operations
+
+Shared agents, executions, Missions and Monitor records are account-scoped and
+use a `ntwd_` CLI/device credential, not an inference API key:
+
+```sh
+export NINETWOS_DEVICE_TOKEN='ntwd_...'
+export NINETWOS_BASE_URL='https://api.ninetwos.com'
+ninetwos agents list --json
+```
+
+`--api-key-env NAME` can select a different variable for these operations.
+`NINETWOS_DEVICE_TOKEN` is preferred when it is set. The device token is bound
+to its organization/project by the server; tenant identifiers are never
+inferred from caller-controlled local state.
+
 ### OS keychain
 
 `ninetwos auth configure` stores the key in macOS Keychain, Windows Credential
@@ -86,6 +102,32 @@ retrieves the caller-selected model and uses
 unknown, the caller must provide an explicit value. There is no built-in
 fallback token count or model name. An explicitly supplied token limit is sent
 as supplied and remains subject to server-side authorization/validation.
+
+`--reasoning-effort` is a model-defined identifier, not a fixed CLI enum. When
+supplied, the CLI retrieves the selected model and requires the value to be in
+the discovery `reasoning_efforts` set (for example `none`, `minimal`, `low`,
+`medium`, `high`, `xhigh`, `max`, or a future identifier advertised by that
+model). Missing discovery metadata, or a value outside the advertised set,
+fails explicitly. Omitting the option never invents a universal default.
+
+### Shared agents and executions
+
+```sh
+ninetwos agents list
+ninetwos agents library
+ninetwos agents get AGENT_ID --json
+ninetwos agents create --file agent.json
+ninetwos agents update AGENT_ID --expected-version 2 --file agent.json
+ninetwos agents instantiate security-review --slug my-review
+ninetwos agents execute AGENT_ID --prompt 'Review the authorized scope' --model MODEL_ID
+ninetwos agents executions list --agent AGENT_ID --json
+ninetwos agents executions get EXECUTION_ID
+ninetwos agents executions cancel EXECUTION_ID
+```
+
+`agent.json` is a `ninetwos.agent/v1` document. The server validates it and
+stores an immutable version; queueing an execution creates a real account
+record for an authorized worker. It does not represent queued work as running.
 
 ### Chat and completion
 

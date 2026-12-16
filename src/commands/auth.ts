@@ -146,13 +146,18 @@ export async function verifyCommand(
     data,
     stringOption(values, 'profile') ?? envValue(io, 'NINETWOS_PROFILE'),
   );
-  const credential = await resolveCredential(
-    io,
-    data,
-    name,
-    profile,
-    stringOption(values, 'api-key-env'),
-  );
+  const deviceToken = stringOption(values, 'api-key-env')
+    ? envValue(io, stringOption(values, 'api-key-env')!)
+    : envValue(io, 'NINETWOS_DEVICE_TOKEN');
+  const credential = deviceToken
+    ? { apiKey: deviceToken, source: 'environment' as const, profileName: name, profile }
+    : await resolveCredential(
+        io,
+        data,
+        name,
+        profile,
+        stringOption(values, 'api-key-env'),
+      );
   if (io.secrets && !io.secrets.includes(credential.apiKey)) {
     io.secrets.push(credential.apiKey);
   }
@@ -163,6 +168,36 @@ export async function verifyCommand(
     profile?.baseUrl ??
     'https://api.ninetwos.com';
   const client = createClient(io, credential, settings, validateBaseUrl(baseUrl));
+  if (credential.apiKey.startsWith('ntwd_')) {
+    const agents = await client.agents.list(undefined, {
+      timeout: {
+        headersTimeoutMs: settings.headersTimeoutMs,
+        requestTimeoutMs: settings.requestTimeoutMs,
+      },
+      retry: {
+        maxRetries: settings.maxRetries,
+        baseDelayMs: settings.retryBaseDelayMs,
+        maxDelayMs: settings.retryMaxDelayMs,
+        retryOn429: settings.retryOn429,
+        retryOnConnection: settings.retryOnConnection,
+      },
+    });
+    const accountDocument = {
+      verified: true,
+      profile: name,
+      source: credential.source,
+      credential_type: 'device',
+      agent_count: agents.agents.length,
+    };
+    if (json) printJson(io, accountDocument, [credential.apiKey]);
+    else {
+      printHuman(
+        io,
+        `Device credential verified for profile "${name}" (${credential.source}); ${agents.agents.length} shared agent(s).`,
+      );
+    }
+    return EXIT_CODES.OK;
+  }
   const models = await client.models.list({
     timeout: {
       headersTimeoutMs: settings.headersTimeoutMs,

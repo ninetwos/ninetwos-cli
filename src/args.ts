@@ -33,6 +33,14 @@ const OPTIONS = {
   storage: { type: 'string' },
   force: { type: 'boolean' },
 
+  agent: { type: 'string' },
+  library: { type: 'string' },
+  'expected-version': { type: 'string' },
+  lifecycle: { type: 'string' },
+  'execution-location': { type: 'string' },
+  'context-profile': { type: 'string' },
+  slug: { type: 'string' },
+
   model: { type: 'string', short: 'm' },
   system: { type: 'string', short: 's' },
   prompt: { type: 'string' },
