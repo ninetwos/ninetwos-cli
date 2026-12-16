@@ -13,6 +13,7 @@ import type { CliIO } from './io.js';
 import { validateBaseUrl } from './config.js';
 import { envValue } from './io.js';
 import type { ResolvedCredential } from './credentials.js';
+import { resolveReasoningEffort as validateReasoningEffort } from './reasoning.js';
 import { CLI_VERSION } from './version.js';
 
 export interface ClientSettings {
@@ -150,11 +151,12 @@ export function buildChatRequest(input: {
   temperature?: number;
   topP?: number;
   stop?: string[];
-  reasoningEffort?: 'low' | 'xhigh';
+  reasoningEffort?: string;
+  contextProfile?: string;
   stream?: boolean;
   includeUsage?: boolean;
 }): ChatCompletionRequest {
-  const request: ChatCompletionRequest = {
+  const request: Record<string, unknown> = {
     model: input.model,
     messages: input.messages,
     max_completion_tokens: input.maxCompletionTokens,
@@ -163,11 +165,51 @@ export function buildChatRequest(input: {
   if (input.temperature !== undefined) request.temperature = input.temperature;
   if (input.topP !== undefined) request.top_p = input.topP;
   if (input.stop && input.stop.length > 0) request.stop = input.stop;
-  if (input.reasoningEffort) request.reasoning_effort = input.reasoningEffort;
+  if (input.reasoningEffort !== undefined) request.reasoning_effort = input.reasoningEffort;
+  if (input.contextProfile !== undefined) request.context_profile = input.contextProfile;
   if (input.includeUsage !== undefined) {
     request.stream_options = { include_usage: input.includeUsage };
   }
-  return request;
+  return request as unknown as ChatCompletionRequest;
+}
+
+export interface ResolvedRequestReasoning {
+  reasoningEffort?: string;
+  /** Present when an explicitly configured effort could not be validated. */
+  warning?: string;
+}
+
+/**
+ * Resolve an explicitly requested reasoning effort. When discovery is
+ * unavailable and the caller supplied an explicit effort, preserve the
+ * existing explicit-configuration path rather than inventing a capability;
+ * the server remains the final authority. If discovery is available but has
+ * no reasoning set, or rejects the value, fail explicitly.
+ */
+export async function resolveRequestReasoning(
+  client: NinetwosClient,
+  model: string,
+  requested: string | undefined,
+  modelInfo?: Model,
+): Promise<ResolvedRequestReasoning> {
+  if (requested === undefined) return {};
+  let discovered = modelInfo;
+  if (discovered === undefined) {
+    try {
+      discovered = await client.models.retrieve(model, {
+        timeout: { headersTimeoutMs: READ_TIMEOUT, requestTimeoutMs: READ_TIMEOUT },
+      });
+    } catch (error) {
+      return {
+        reasoningEffort: requested,
+        warning:
+          `Model discovery was unavailable for '${model}'; the explicitly configured ` +
+          `reasoning effort '${requested}' was sent without client-side capability validation ` +
+          `(${error instanceof Error ? error.message : 'unknown error'}).`,
+      };
+    }
+  }
+  return { reasoningEffort: validateReasoningEffort(discovered, requested) };
 }
 
 export async function loadPendingOperation(

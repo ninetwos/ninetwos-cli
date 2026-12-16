@@ -19,8 +19,11 @@ import {
   buildChatRequest,
   loadPendingOperation,
   resolveCompletionTokenLimit,
+  resolveRequestReasoning,
   savePendingOperation,
 } from '../sdk.js';
+import { parseReasoningEffort } from '../reasoning.js';
+
 
 interface ChatCommandOptions {
   mode: 'chat' | 'completion';
@@ -59,20 +62,20 @@ function requestParameters(values: ParsedCommand['values']): {
   temperature?: number;
   topP?: number;
   stop?: string[];
-  reasoningEffort?: 'low' | 'xhigh';
+  reasoningEffort?: string;
+  contextProfile?: string;
 } {
   const temperature = numberOption(values, 'temperature', { min: 0, max: 2 });
   const topP = numberOption(values, 'top-p', { min: 0, max: 1 });
   const stop = stringListOption(values, 'stop');
-  const reasoning = stringOption(values, 'reasoning-effort');
-  if (reasoning !== undefined && reasoning !== 'low' && reasoning !== 'xhigh') {
-    throw usageError('--reasoning-effort must be `low` or `xhigh`.');
-  }
+  const reasoning = parseReasoningEffort(stringOption(values, 'reasoning-effort'));
+  const contextProfile = stringOption(values, 'context-profile');
   return {
     ...(temperature !== undefined ? { temperature } : {}),
     ...(topP !== undefined ? { topP } : {}),
     ...(stop.length > 0 ? { stop } : {}),
     ...(reasoning ? { reasoningEffort: reasoning } : {}),
+    ...(contextProfile ? { contextProfile } : {}),
   };
 }
 
@@ -161,7 +164,7 @@ async function interactiveChat(
   signal?: AbortSignal,
 ): Promise<number> {
   const model = selectedModel(io, values);
-  const { maxCompletionTokens } = await resolveCompletionTokenLimit(
+  const limits = await resolveCompletionTokenLimit(
     runtime.client,
     model,
     parseMaxTokens(values),
@@ -170,6 +173,19 @@ async function interactiveChat(
   const history: ChatCompletionRequest['messages'] = [];
   if (system) history.push({ role: 'system', content: system });
   const parameters = requestParameters(values);
+  const reasoning = await resolveRequestReasoning(
+    runtime.client,
+    model,
+    parameters.reasoningEffort,
+    limits.modelInfo,
+  );
+  if (reasoning.warning) writeLine(io.stderr, `warning: ${reasoning.warning}`);
+  const requestParametersWithReasoning = {
+    ...parameters,
+    ...(reasoning.reasoningEffort !== undefined
+      ? { reasoningEffort: reasoning.reasoningEffort }
+      : {}),
+  };
   const baseKey = idempotencyKey(io, values);
   const stream = streamRequested(values);
 
@@ -205,8 +221,8 @@ async function interactiveChat(
       const request = buildChatRequest({
         model,
         messages: [...history],
-        maxCompletionTokens,
-        ...parameters,
+        maxCompletionTokens: limits.maxCompletionTokens,
+        ...requestParametersWithReasoning,
         stream,
         ...(stream ? { includeUsage: true } : {}),
       });
@@ -321,7 +337,7 @@ export async function chatCommand(
   }
 
   const model = selectedModel(io, values);
-  const limits = inputLimits(values);
+  const inputBudget = inputLimits(values);
   const collected = await collectExplicitContent(io, values, {
     positionalText,
     readStdin: true,
@@ -329,7 +345,7 @@ export async function chatCommand(
   const system = stringOption(values, 'system');
   assertTotalInputBudget(
     collected.totalBytes + (system ? Buffer.byteLength(system, 'utf8') : 0),
-    limits.maxTotalBytes,
+    inputBudget.maxTotalBytes,
   );
   if (collected.sources.length === 0 || collected.sources.every((source) => source.text.length === 0)) {
     throw inputError(
@@ -340,7 +356,7 @@ export async function chatCommand(
   }
   const userContent = sourcesToPrompt(collected.sources, { rawStdin: true });
   const runtime = await createRuntime(io, values, 'chat');
-  const { maxCompletionTokens } = await resolveCompletionTokenLimit(
+  const limits = await resolveCompletionTokenLimit(
     runtime.client,
     model,
     parseMaxTokens(values),
@@ -351,11 +367,22 @@ export async function chatCommand(
   const messages: ChatCompletionRequest['messages'] = [];
   if (system) messages.push({ role: 'system', content: system });
   messages.push({ role: 'user', content: userContent });
+  const parameters = requestParameters(values);
+  const reasoning = await resolveRequestReasoning(
+    runtime.client,
+    model,
+    parameters.reasoningEffort,
+    limits.modelInfo,
+  );
+  if (reasoning.warning) writeLine(io.stderr, `warning: ${reasoning.warning}`);
   const request = buildChatRequest({
     model,
     messages,
-    maxCompletionTokens,
-    ...requestParameters(values),
+    maxCompletionTokens: limits.maxCompletionTokens,
+    ...parameters,
+    ...(reasoning.reasoningEffort !== undefined
+      ? { reasoningEffort: reasoning.reasoningEffort }
+      : {}),
     stream,
     ...(stream ? { includeUsage: true } : {}),
   });

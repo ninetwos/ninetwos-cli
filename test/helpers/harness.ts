@@ -41,6 +41,7 @@ export function isolatedEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEn
     'NINETWOS_IDEMPOTENCY_KEY',
     'NINETWOS_KEYCHAIN_SERVICE',
     'NINETWOS_API_KEY_FILE',
+    'NINETWOS_DEVICE_TOKEN',
   ]) {
     delete env[name];
   }

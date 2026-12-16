@@ -60,12 +60,28 @@ export function capabilities(options: { context: number; output: number; streami
   };
 }
 
-export function model(id: string, output = 73) {
+export function model(
+  id: string,
+  output = 73,
+  options: { reasoningEfforts?: string[]; defaultReasoningEffort?: string | null } = {},
+) {
+  const baseCapabilities = capabilities({ context: 24_680, output });
   return {
     id,
     object: 'model' as const,
     owned_by: 'test',
-    capabilities: capabilities({ context: 24_680, output }),
+    capabilities: {
+      ...baseCapabilities,
+      ...(options.reasoningEfforts !== undefined
+        ? { reasoning_efforts: options.reasoningEfforts }
+        : {}),
+    },
+    ...(options.reasoningEfforts !== undefined
+      ? { reasoning_efforts: options.reasoningEfforts }
+      : {}),
+    ...(options.defaultReasoningEffort !== undefined
+      ? { default_reasoning_effort: options.defaultReasoningEffort }
+      : {}),
   };
 }
 

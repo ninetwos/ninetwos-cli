@@ -23,19 +23,28 @@ export async function createRuntime(
   io: CliIO,
   values: ParsedCommand['values'],
   kind: 'chat' | 'read',
+  options: { account?: boolean } = {},
 ): Promise<Runtime> {
   const { data } = await loadConfig(io, stringOption(values, 'config-dir'));
   const { name, profile } = selectedProfile(
     data,
     stringOption(values, 'profile') ?? envValue(io, 'NINETWOS_PROFILE'),
   );
-  const credential = await resolveCredential(
-    io,
-    data,
-    name,
-    profile,
-    stringOption(values, 'api-key-env'),
-  );
+  const explicitEnv = stringOption(values, 'api-key-env');
+  const deviceToken = options.account
+    ? explicitEnv
+      ? envValue(io, explicitEnv)
+      : envValue(io, 'NINETWOS_DEVICE_TOKEN')
+    : undefined;
+  const credential = deviceToken
+    ? { apiKey: deviceToken, source: 'environment' as const, profileName: name, profile }
+    : await resolveCredential(
+        io,
+        data,
+        name,
+        profile,
+        stringOption(values, 'api-key-env'),
+      );
   if (io.secrets && !io.secrets.includes(credential.apiKey)) {
     io.secrets.push(credential.apiKey);
   }

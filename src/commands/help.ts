@@ -12,10 +12,19 @@ Node.js 22+ CLI for the NineTwo's Zuv inference API.
 Usage:
   ninetwos auth configure [--profile NAME] [--storage auto|keychain|file]
                           [--api-key-stdin | --api-key-file PATH | --api-key-env NAME]
-  ninetwos auth verify [--profile NAME] [--json]
+  ninetwos auth login [--profile NAME] [--storage auto|keychain|file]
+                      [--no-browser] [--device-name NAME] [--scopes a,b]
+                      [--organization-id UUID --project-id UUID]
+  ninetwos auth verify [--profile NAME] [--credential-type inference|device] [--json]
   ninetwos auth logout [--profile NAME] [--json]
   ninetwos models list [--json]
   ninetwos models retrieve <model-id> [--json]
+  ninetwos agents list [--json]
+  ninetwos agents get <agent-id> [--json]
+  ninetwos agents create --file agent.json [--json]
+  ninetwos agents execute <agent-id> --prompt TEXT [--model ID]
+                              [--reasoning-effort LEVEL] [--json]
+  ninetwos agents executions [list|<execution-id>] [--json]
   ninetwos chat [--model ID] [--system TEXT] [--stream] [--json]
                 [--idempotency-key KEY] [--operation-file PATH] [prompt ...]
   ninetwos completion [--model ID] [--max-completion-tokens N] [--json]
@@ -44,10 +53,12 @@ Automation:
   --stream-idle-timeout-ms N
   --recovery-timeout-ms N
   --max-retries N           Safe SDK retries only (0-10, default 2)
+  --reasoning-effort LEVEL  Model-defined reasoning level from discovery
   --operation-file PATH     Persist PendingOperation (0600) before dispatch
   --recovery-file PATH      Persist recovery state after an ambiguous outcome
   --resume PATH             Recover using a PendingOperation file
   --api-key-env NAME        Read this environment variable for authentication
+  --credential-type TYPE    Verify exactly inference or device credentials
   --base-url URL            HTTPS API origin (loopback HTTP for development)
   --profile NAME            Credential profile (default: current profile)
 
@@ -57,6 +68,8 @@ Credentials:
   NINETWOS_CREDENTIAL_STORE=file are also supported. Stored credentials use
   macOS Keychain, Windows Credential Manager, or Linux Secret Service.
   Explicit file fallback is written with mode 0600 and no custom encryption.
+  Agent/account operations use NINETWOS_DEVICE_TOKEN (ntwd_...) instead of an
+  inference API key; --api-key-env can select a different variable.
 
 Exit codes:
   0 success       1 unexpected   2 usage         3 authentication

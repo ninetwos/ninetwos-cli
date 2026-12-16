@@ -1,6 +1,7 @@
 import { parseCommand, jsonRequested } from './args.js';
 import { authCommand } from './commands/auth.js';
 import { chatCommand } from './commands/chat.js';
+import { agentsCommand } from './commands/agents.js';
 import { printHelp, printVersion } from './commands/help.js';
 import { modelsCommand } from './commands/models.js';
 import { operationsCommand } from './commands/operations.js';
@@ -17,6 +18,11 @@ export { CLI_NAME, CLI_VERSION } from './version.js';
 export { NapiKeychainAdapter, type KeychainAdapter } from './credentials.js';
 export { validateApiKey, validateBaseUrl, type ConfigData, type ProfileConfig } from './config.js';
 export { collectExplicitContent } from './content.js';
+export {
+  advertisedReasoningEfforts,
+  parseReasoningEffort,
+  resolveReasoningEffort,
+} from './reasoning.js';
 export { EXIT_CODES as ExitCodes } from './errors.js';
 
 // Kept as a small wrapper so auth commands share the same abort-aware command
@@ -56,6 +62,9 @@ async function route(
     case 'models':
     case 'model':
       return { code: await modelsCommand(io, values, args), secrets: [] };
+    case 'agents':
+    case 'agent':
+      return { code: await agentsCommand(io, values, args), secrets: [] };
     case 'chat':
       return {
         code: await chatCommand(io, values, args, { mode: 'chat', signal }),

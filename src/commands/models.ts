@@ -3,9 +3,21 @@ import { jsonRequested, stringOption, type ParsedCommand } from '../args.js';
 import { writeLine, type CliIO } from '../io.js';
 import { printHuman, printJson } from '../output.js';
 import { createRuntime, requestOptions } from '../runtime.js';
+import { advertisedReasoningEfforts } from '../reasoning.js';
 
 function unknown(value: number | boolean | null): string {
   return value === null ? 'unknown' : String(value);
+}
+
+function reasoning(model: Parameters<typeof advertisedReasoningEfforts>[0]): string {
+  const efforts = advertisedReasoningEfforts(model);
+  return efforts === null ? 'unknown' : efforts.length === 0 ? 'none' : efforts.join(',');
+}
+
+function defaultReasoningEffort(model: unknown): string {
+  if (typeof model !== 'object' || model === null) return 'unknown';
+  const value = (model as { default_reasoning_effort?: unknown }).default_reasoning_effort;
+  return typeof value === 'string' && value ? value : 'unknown';
 }
 
 export async function modelsCommand(
@@ -33,7 +45,7 @@ export async function modelsCommand(
         const limits = model.capabilities.limits;
         writeLine(
           io.stdout,
-          `${model.id}\tcontext=${unknown(limits.context_window.effective)}\tmax_output=${unknown(limits.max_output_tokens.recommended)}\tstreaming=${unknown(model.capabilities.features.streaming)}`,
+          `${model.id}\tcontext=${unknown(limits.context_window.effective)}\tmax_output=${unknown(limits.max_output_tokens.recommended)}\tstreaming=${unknown(model.capabilities.features.streaming)}	reasoning_efforts=${reasoning(model)}`,
         );
       }
       if (result.data.length === 0) printHuman(io, 'No discoverable models.');
@@ -63,6 +75,11 @@ export async function modelsCommand(
     writeLine(
       io.stdout,
       `streaming: ${unknown(model.capabilities.features.streaming)}`,
+    );
+    writeLine(io.stdout, `reasoning_efforts: ${reasoning(model)}`);
+    writeLine(
+      io.stdout,
+      `default_reasoning_effort: ${defaultReasoningEffort(model)}`,
     );
     if (model.pricing) {
       writeLine(
